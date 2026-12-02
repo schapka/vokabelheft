@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bagOf, clean, judge, levenshtein, variants } from '@/domain/judge.ts'
+import { bagOf, clean, irregularVerb, judge, levenshtein, variants } from '@/domain/judge.ts'
 import { spokenForm } from '@/domain/speech.ts'
 
 /**
@@ -18,12 +18,14 @@ describe('judge', () => {
       'to have/had',
       'had, to have',
       'have had',
-      'to have',
-      'had',
       'TO HAVE, HAD',
       '  to have , had  ',
     ])('accepts %j', (typed) => {
       expect(judge(typed, answer)).toBe('yes')
+    })
+
+    it.each(['to have', 'have', 'had'])('flags %j, only one form, as incomplete', (typed) => {
+      expect(judge(typed, answer)).toBe('incomplete')
     })
 
     it('flags a single typo as close', () => {
@@ -37,6 +39,41 @@ describe('judge', () => {
     it('rejects empty input', () => {
       expect(judge('', answer)).toBe('no')
       expect(judge('   ', answer)).toBe('no')
+    })
+  })
+
+  describe('irregular verbs', () => {
+    it('requires both forms even when they are the same', () => {
+      expect(judge('to cut, cut', 'to cut, cut')).toBe('yes')
+      expect(judge('cut cut', 'to cut, cut')).toBe('yes')
+      expect(judge('cut', 'to cut, cut')).toBe('incomplete')
+    })
+
+    it('accepts any one of several past forms with the infinitive', () => {
+      const answer = 'to be going to, was going to, were going to'
+      expect(judge('to be going to, was going to', answer)).toBe('yes')
+      expect(judge('be going to, were going to', answer)).toBe('yes')
+      expect(judge('to be going to', answer)).toBe('incomplete')
+    })
+
+    it('handles multi-word verbs', () => {
+      expect(judge('take place, took place', 'to take place, took place')).toBe('yes')
+      expect(judge('to take place', 'to take place, took place')).toBe('incomplete')
+    })
+
+    it('rejects a wrong past form', () => {
+      expect(judge('to swim, swum', 'to swim, swam')).toBe('close')
+      expect(judge('to swim, swimmed', 'to swim, swam')).toBe('no')
+    })
+
+    it('treats repeated "to" as alternatives, not a verb with its past', () => {
+      expect(irregularVerb('to look, to watch')).toBeNull()
+      expect(judge('to watch', 'to look, to watch')).toBe('yes')
+    })
+
+    it('leaves plain alternatives alone', () => {
+      expect(irregularVerb('big, large')).toBeNull()
+      expect(judge('large', 'big, large')).toBe('yes')
     })
   })
 

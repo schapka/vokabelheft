@@ -26,7 +26,7 @@ const nextButton = useTemplateRef<InstanceType<typeof BaseButton>>('nextButton')
 
 const typed = ref('')
 const done = ref(false)
-const feedback = ref<{ kind: 'close' | 'good' | 'bad', typed?: string, sits?: string } | null>(null)
+const feedback = ref<{ kind: 'close' | 'incomplete' | 'good' | 'bad', typed?: string, sits?: string } | null>(null)
 
 onMounted(() => setTimeout(() => input.value?.focus(), 30))
 
@@ -40,9 +40,9 @@ function giveUp(): void {
 }
 
 function finish(verdict: Verdict, answer: string): void {
-  if (verdict === 'close') {
-    // a typo: let them look again, no verdict yet
-    feedback.value = { kind: 'close' }
+  if (verdict === 'close' || verdict === 'incomplete') {
+    // a typo or a missing verb form: let them look again, no verdict yet
+    feedback.value = { kind: verdict }
     return
   }
   done.value = true
@@ -104,6 +104,9 @@ function finish(verdict: Verdict, answer: string): void {
   <div class="mt-4 flex min-h-10 items-start justify-between gap-4">
     <p v-if="feedback?.kind === 'close'" class="text-danger">
       Fast. Da ist noch ein Tippfehler drin — schau genau hin.
+    </p>
+    <p v-else-if="feedback?.kind === 'incomplete'" class="text-danger">
+      Fast. Schreib beide Formen: Grundform und Vergangenheit.
     </p>
     <p v-else-if="feedback?.kind === 'good'" class="font-medium text-success">
       Richtig.<template v-if="feedback.sits">

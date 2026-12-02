@@ -16,7 +16,8 @@ The UI is German; code, comments and documentation are English.
   *Wackelkandidaten* across all lessons of the grade.
 - **Forgiving checker**: alternatives, optional brackets, `(= …)` spelling
   variants, a missing `to` or article are accepted; a single typo gets a
-  "Fast!" hint instead of a mistake.
+  "Fast!" hint instead of a mistake. Irregular verbs (`to swim, swam`) need
+  both forms.
 - **Read-aloud** of every answer in the lesson's language (Web Speech API, no
   external service), with an on/off switch.
 - **Grades**: lessons carry the school grade; once more than one grade exists,

@@ -218,7 +218,8 @@ checker understands this notation — use it, and nothing else:
 
 | Notation | Meaning | Example | Accepted answers |
 |---|---|---|---|
-| `a, b` | alternatives, any one is right | `to have, had` | `to have`, `had`, `have had`, … |
+| `a, b` | alternatives, any one is right | `big, large` | `big`, `large` |
+| `to a, b` | irregular verb: both forms required | `to have, had` | `to have, had`, `have had`, `had, to have` |
 | `a / b` | same as comma | `big / large` | `big`, `large` |
 | `(…)` | optional part | `to have (a lot of) fun` | `to have fun`, `have a lot of fun` |
 | `(= b)` | spelling variant | `to organize (= organise)` | `to organize`, `organise` |
@@ -227,7 +228,10 @@ checker understands this notation — use it, and nothing else:
 
 Rules:
 
-- Irregular verbs as the book lists them: `to swim, swam` (checker accepts either form).
+- Irregular verbs as the book lists them: `to swim, swam`. The checker reads
+  `to …, …` (infinitive with `to`, then parts without `to`) as a verb with its
+  past form(s) and requires both: `swim swam` is right, `swim` alone is not.
+  Alternative verbs repeat the `to` or use a slash: `to look, to watch`.
 - Keep the book's spelling (British: `colour`, `organise`).
 - No explanations, grammar notes, example sentences or pronunciation in the
   foreign side. If the book has a note, drop it. `beach` — not `beach (noun)`.
