@@ -4,7 +4,13 @@
  * tests/judge.test.ts pin the behaviour.
  */
 
-export type Verdict = 'yes' | 'close' | 'no'
+/**
+ * - `yes`: right
+ * - `close`: a typo, worth another look
+ * - `incomplete`: an irregular verb with only one of its forms typed
+ * - `no`: wrong
+ */
+export type Verdict = 'yes' | 'close' | 'incomplete' | 'no'
 
 /** lower-case, letters only, single spaces */
 export function clean(text: string): string {
@@ -67,10 +73,61 @@ export function levenshtein(left: string, right: string): number {
   return previousRow[rightLength]!
 }
 
+/**
+ * An irregular verb as the book lists it, `to swim, swam`: an infinitive with
+ * "to", then the past form(s) after a comma. Every part after the first must
+ * not start with "to" — `to look, to watch` is a list of alternatives. Later
+ * parts are alternatives of each other (`to be going to, was going to, were going to`).
+ */
+export function irregularVerb(answer: string): { infinitive: string, pasts: string[] } | null {
+  const parts = answer.split(',').map(part => part.trim())
+  const [infinitive, ...pasts] = parts
+  if (!infinitive || pasts.length === 0 || !/^(?:\(\s*)?to\b/i.test(infinitive))
+    return null
+  if (pasts.some(past => !clean(past) || /^(?:\(\s*)?to\b/i.test(past)))
+    return null
+  return { infinitive, pasts }
+}
+
+/** every accepted spelling of an irregular verb with both forms: infinitive then past */
+function irregularVariants(infinitive: string, pasts: string[]): string[] {
+  const collected: string[] = []
+  for (const infinitiveForm of variants(infinitive)) {
+    for (const past of pasts) {
+      for (const pastForm of variants(past))
+        collected.push(`${infinitiveForm} ${pastForm}`)
+    }
+  }
+  return collected.filter((variant, position) => collected.indexOf(variant) === position)
+}
+
+function matches(cleanedTyped: string, accepted: string[]): boolean {
+  if (accepted.includes(cleanedTyped))
+    return true
+  const typedBag = bagOf(cleanedTyped)
+  return accepted.some(variant => typedBag !== '' && typedBag === bagOf(variant))
+}
+
+/**
+ * Irregular verbs need both forms: `to swim, swam` is answered with
+ * `to swim, swam` (or `swim swam`, in either order); `swim` or `swam` alone
+ * is `incomplete`.
+ */
 export function judge(typed: string, answer: string): Verdict {
   const cleanedTyped = clean(typed)
   if (!cleanedTyped)
     return 'no'
+  const verb = irregularVerb(answer)
+  if (verb) {
+    const accepted = irregularVariants(verb.infinitive, verb.pasts)
+    if (matches(cleanedTyped, accepted))
+      return 'yes'
+    if (fuzzy(cleanedTyped, accepted))
+      return 'close'
+    if (matches(cleanedTyped, variants(answer)))
+      return 'incomplete'
+    return 'no'
+  }
   const accepted = variants(answer)
   for (const variant of accepted) {
     if (cleanedTyped === variant)
@@ -81,14 +138,19 @@ export function judge(typed: string, answer: string): Verdict {
     if (typedBag && typedBag === bagOf(variant))
       return 'yes'
   }
+  return fuzzy(cleanedTyped, accepted) ? 'close' : 'no'
+}
+
+/** one typo away (two in a long word with the same start) from an accepted variant */
+function fuzzy(cleanedTyped: string, accepted: string[]): boolean {
   for (const variant of accepted) {
     if (variant.length < 4)
       continue
     const distance = levenshtein(cleanedTyped, variant)
     if (distance === 1)
-      return 'close'
+      return true
     if (distance === 2 && variant.length >= 9 && cleanedTyped.slice(0, 3) === variant.slice(0, 3))
-      return 'close'
+      return true
   }
-  return 'no'
+  return false
 }
