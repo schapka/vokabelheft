@@ -1,0 +1,26 @@
+{
+  "id": "1f1c7bd7",
+  "title": "Weihnachten",
+  "language": "en-GB",
+  "schoolYear": 2026,
+  "grade": 1,
+  "groups": [16],
+  "words": [
+    ["(die) Zuckerstange", "candy cane"],
+    ["(der) Weihnachtsbaum", "Christmas tree"],
+    ["(die) Glocke", "bell"],
+    ["(die) Weihnachtsmütze", "Christmas hat, Santa hat"],
+    ["(der) Stern", "star"],
+    ["(die) Geschenke", "presents, gifts"],
+    ["(der) Weihnachtsmann", "Father Christmas, Santa Claus"],
+    ["(der) Schneemann", "snowman"],
+    ["(der) Schnee", "snow"],
+    ["(das) Rentier", "reindeer"],
+    ["(die) Kerze", "candle"],
+    ["(der) Engel", "angel"],
+    ["(das) Plätzchen", "biscuit, cookie"],
+    ["(die) Christbaumkugel", "bauble"],
+    ["(der) Weihnachtsstrumpf", "stocking"],
+    ["(der) Schlitten", "sleigh"]
+  ]
+}
